@@ -157,15 +157,40 @@
 
         <div class="note">
             <strong>⚠️ Lưu ý chung cho việc mượn tuổi:</strong><br>
-            - Tuyệt đối không mượn tuổi người đang có tang chế.<br>
-            - Nên chọn nam giới lớn tuổi hơn chủ nhà, họ hàng nội tộc là tốt nhất.<br>
-            - Người được mượn tuổi phải có gia đạo yên ấm, khỏe mạnh, làm ăn khấm khá để truyền "vượng khí" cho ngôi nhà.
+- Tuyệt đối không mượn tuổi người đang có tang chế.<br>
+- Nên chọn nam giới lớn tuổi hơn chủ nhà, họ hàng nội tộc là tốt nhất.<br>
+- Người được mượn tuổi phải có gia đạo yên ấm, khỏe mạnh, làm ăn khấm khá để truyền "vượng khí" cho ngôi nhà.
         </div>
     </div>
 </div>
 
 <script>
     const CHI = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
+
+    // Vòng 8 cung Bát Quái theo chiều kim đồng hồ
+    const VONG_BAT_QUAI = ["Khôn", "Đoài", "Càn", "Khảm", "Cấn", "Chấn", "Tốn", "Ly"];
+
+    // Mốc chẵn chục trên Bát Quái:
+    // 10 -> Khôn, 20 -> Đoài, 30 -> Càn, 40 -> Khảm, 60 -> Cấn, 70 -> Chấn, 80 -> Tốn, 90 -> Ly
+    // Riêng 50 -> Cung Trung (Ngũ Thập Cung Trung), bước kế tiếp 51 đi tiếp vào Cấn.
+    const MOC_CHUC_INDEX = {
+        1: 0, // Khôn
+        2: 1, // Đoài
+        3: 2, // Càn
+        4: 3, // Khảm
+        6: 4, // Cấn
+        7: 5, // Chấn
+        8: 6, // Tốn
+        9: 7  // Ly
+    };
+
+    // Các cung phạm Kim Lâu theo quy ước Bát Quái
+    const PHAM_KIM_LAU = {
+        "Khôn": { ten: "Kim Lâu Thân", desc: "Kỵ trực tiếp bản thân người đứng cúng." },
+        "Càn": { ten: "Kim Lâu Thê", desc: "Kỵ người phối ngẫu, vợ/chồng." },
+        "Cấn": { ten: "Kim Lâu Tử", desc: "Kỵ con cái." },
+        "Tốn": { ten: "Kim Lâu Súc", desc: "Kỵ gia súc, tài sản, làm ăn kinh doanh; xét xây nhà vẫn tính phạm Kim Lâu." }
+    };
 
     // 1. Hàm kiểm tra Tam Tai
     function checkTamTai(namSinh, namXay) {
@@ -244,59 +269,95 @@
         return html;
     }
 
-
-    // 5. Hàm tính Kim Lâu theo Cung có Trung cung
-    // Quy ước theo cách anh đang dùng:
-    // - Dưới 50 tuổi: lấy tổng chữ số tuổi mụ, luận theo bảng thường.
-    //   Ví dụ 34 => 3 + 4 = 7 => Tốn => Kim Lâu Súc.
-    // - Từ 50 tuổi trở lên hoặc khi luận có Trung cung: số 5 nhập Trung,
-    //   nên các cung phía sau được đẩy tiếp; ví dụ 71 => 7 + 1 = 8 => Tốn => Kim Lâu Súc.
-    // - Các cung phạm: Khôn = Thân, Càn = Thê, Cấn = Tử, Tốn = Súc.
-    function rutSoKimLau(tuoiMu) {
-        let so = tuoiMu;
-        while (so > 9) {
-            so = String(so).split('').reduce((tong, kyTu) => tong + parseInt(kyTu), 0);
-        }
-        return so;
-    }
-
+    // 5. Hàm tính Kim Lâu theo Bát Trạch & Ngũ Thập Cung Trung
     function getKimLauDetails(tuoiMu) {
-        const soRut = rutSoKimLau(tuoiMu);
-        const coTrungCung = tuoiMu >= 50 || String(tuoiMu).includes('5');
-
-        const bangDuoi50 = {
-            1: { cung: "Khôn", ten: "Kim Lâu Thân", desc: "Kỵ trực tiếp bản thân gia chủ." },
-            3: { cung: "Càn", ten: "Kim Lâu Thê", desc: "Kỵ người phối ngẫu, vợ/chồng." },
-            6: { cung: "Cấn", ten: "Kim Lâu Tử", desc: "Kỵ con cái." },
-            7: { cung: "Tốn", ten: "Kim Lâu Súc", desc: "Kỵ lục súc, tài sản, việc chăn nuôi/làm ăn; khi xét xây nhà vẫn tính là phạm Kim Lâu." }
-        };
-
-        const bangCoTrungCung = {
-            1: { cung: "Khôn", ten: "Kim Lâu Thân", desc: "Kỵ trực tiếp bản thân gia chủ." },
-            3: { cung: "Càn", ten: "Kim Lâu Thê", desc: "Kỵ người phối ngẫu, vợ/chồng." },
-            6: { cung: "Cấn", ten: "Kim Lâu Tử", desc: "Kỵ con cái." },
-            8: { cung: "Tốn", ten: "Kim Lâu Súc", desc: "Kỵ lục súc, tài sản, việc chăn nuôi/làm ăn; khi xét xây nhà vẫn tính là phạm Kim Lâu." }
-        };
-
-        const bangDangDung = coTrungCung ? bangCoTrungCung : bangDuoi50;
-        const ketQua = bangDangDung[soRut];
-
-        if (!ketQua) {
+        if (tuoiMu < 10) {
             return {
                 isBad: false,
-                soRut,
-                coTrungCung,
-                cung: "",
+                cung: "Chưa đủ 10 tuổi",
                 ten: "Không phạm Kim Lâu",
-                desc: "Tuổi này không rơi vào các cung Kim Lâu Thân, Thê, Tử, Súc."
+                desc: "Chưa đến mốc khởi 10 tại Khôn.",
+                buocDem: `${tuoiMu} tuổi (chưa khởi mốc 10)`
+            };
+        }
+
+        const hangChuc = Math.floor(tuoiMu / 10);
+        const donVi = tuoiMu % 10;
+
+        // Trường hợp đúng 50 tuổi: Ngũ Thập Cung Trung
+        if (tuoiMu === 50) {
+            return {
+                isBad: false,
+                cung: "Cung Trung",
+                ten: "Không phạm Kim Lâu",
+                desc: "50 tuổi nhập Ngũ Thập Cung Trung, sang 51 tuổi mới đi tiếp vào Cấn.",
+                buocDem: "50 (Cung Trung)"
+            };
+        }
+
+        // Trường hợp tuổi từ 51 đến 59: khởi từ 50 (Cung Trung), bước 51 vào Cấn (index 4)
+        if (hangChuc === 5 && donVi > 0) {
+            const steps = ["50 (Cung Trung)"];
+            let cung = "";
+            for (let u = 1; u <= donVi; u++) {
+                const idx = (4 + (u - 1)) % VONG_BAT_QUAI.length;
+                cung = VONG_BAT_QUAI[idx];
+                steps.push(`${50 + u} (${cung})`);
+            }
+            const pham = PHAM_KIM_LAU[cung];
+            const buocDem = steps.join(" → ");
+
+            if (pham) {
+                return {
+                    isBad: true,
+                    cung,
+                    ten: pham.ten,
+                    desc: pham.desc,
+                    buocDem
+                };
+            }
+
+            return {
+                isBad: false,
+                cung,
+                ten: "Không phạm Kim Lâu",
+                desc: `Rơi vào cung ${cung} (không thuộc cung phạm Kim Lâu).`,
+                buocDem
+            };
+        }
+
+        // Các hàng chục khác (10..49 và 60..99): khởi chẵn chục tại cung tương ứng, đếm thuận chiều kim đồng hồ đến đơn vị
+        const chucKey = ((hangChuc - 1) % 9) + 1;
+        const mocChuc = chucKey * 10;
+        const startIdx = MOC_CHUC_INDEX[chucKey];
+        const steps = [];
+        let cung = "";
+
+        for (let u = 0; u <= donVi; u++) {
+            const idx = (startIdx + u) % VONG_BAT_QUAI.length;
+            cung = VONG_BAT_QUAI[idx];
+            steps.push(`${mocChuc + u} (${cung})`);
+        }
+
+        const pham = PHAM_KIM_LAU[cung];
+        const buocDem = steps.join(" → ");
+
+        if (pham) {
+            return {
+                isBad: true,
+                cung,
+                ten: pham.ten,
+                desc: pham.desc,
+                buocDem
             };
         }
 
         return {
-            isBad: true,
-            soRut,
-            coTrungCung,
-            ...ketQua
+            isBad: false,
+            cung,
+            ten: "Không phạm Kim Lâu",
+            desc: `Rơi vào cung ${cung} (không thuộc cung phạm Kim Lâu).`,
+            buocDem
         };
     }
 
@@ -317,9 +378,8 @@
         let details = document.getElementById("details");
         details.innerHTML = `<li><strong>Tuổi Mụ:</strong> <b class='blue-text'>${tuoiMu} tuổi</b> (Cầm tinh con ${CHI[namSinh % 12]})</li>`;
 
-        // Phân loại lỗi
-        let hardErrors = []; // Các lỗi lớn cần tránh khi tự đứng cúng
-        let softErrors = []; // Giữ lại biến này để không ảnh hưởng cấu trúc cũ
+        let hardErrors = [];
+        let softErrors = [];
 
         // --- 1. XỬ LÝ TAM TAI ---
         let isTamTai = checkTamTai(namSinh, namXay);
@@ -341,27 +401,24 @@
         }
         details.innerHTML += `<li><strong>Hoang Ốc:</strong> ${hoangOcText}</li>`;
 
-        // --- 3. XỬ LÝ KIM LÂU THEO CUNG CÓ TRUNG CUNG ---
+        // --- 3. XỬ LÝ KIM LÂU ---
         let kimLau = getKimLauDetails(tuoiMu);
         let klText = "";
-        let cachTinh = kimLau.coTrungCung
-            ? "Có tính Trung cung: số 5 nhập Trung, các số sau đi tiếp cung."
-            : "Dưới 50 tuổi: lấy tổng chữ số tuổi mụ để luận cung.";
 
         if (kimLau.isBad) {
             klText = `<span class='alert'>${tuoiMu} tuổi rơi vào cung ${kimLau.cung} - phạm ${kimLau.ten}</span>
                       <div class='detail-sub-list'>
-                          - <b>Cách tính:</b> ${tuoiMu} tuổi → rút số còn <b>${kimLau.soRut}</b>. ${cachTinh}<br>
-                          - <b>Cung phạm:</b> ${kimLau.cung}.<br>
-                          - <b>Ý nghĩa:</b> ${kimLau.desc}<br>
-                          - <b>Kết luận:</b> <span class='alert'>Năm này phạm Kim Lâu, nên mượn tuổi nếu muốn khởi công xây nhà.</span>
+- <b>Chuỗi đếm:</b> ${kimLau.buocDem}.<br>
+- <b>Cung rơi:</b> ${kimLau.cung}.<br>
+- <b>Ý nghĩa:</b> ${kimLau.desc}<br>
+- <b>Kết luận:</b> <span class='alert'>Năm này phạm Kim Lâu, nên mượn tuổi nếu muốn khởi công xây nhà.</span>
                       </div>`;
             hardErrors.push(kimLau.ten);
         } else {
-            klText = `<span class='success'>Không phạm Kim Lâu.</span>
+            klText = `<span class='success'>Không phạm Kim Lâu (${kimLau.cung}).</span>
                       <div class='detail-sub-list'>
-                          - <b>Cách tính:</b> ${tuoiMu} tuổi → rút số còn <b>${kimLau.soRut}</b>. ${cachTinh}<br>
-                          - <b>Kết luận:</b> Tuổi này không rơi vào Khôn, Càn, Cấn, Tốn nên không phạm Kim Lâu.
+- <b>Chuỗi đếm:</b> ${kimLau.buocDem}.<br>
+- <b>Kết luận:</b> ${kimLau.desc}
                       </div>`;
         }
         details.innerHTML += `<li><strong>Kim Lâu:</strong> ${klText}</li>`;
@@ -372,7 +429,6 @@
         let extraInfo = document.getElementById("extraInfo");
         
         if (hardErrors.length > 0) {
-            // Có lỗi nặng -> Bắt buộc mượn tuổi
             conclusionBox.className = "conclusion bad";
             conclusionBox.innerHTML = `⚠️ NĂM NAY BẠN ĐANG PHẠM KỴ ĐẠI SỰ (${hardErrors.join(", ")})!<br>Bạn không nên tự đứng ra cúng. BẮT BUỘC PHẢI MƯỢN TUỔI người khác để đại diện làm lễ động thổ.`;
             
@@ -380,7 +436,6 @@
             extraInfo.style.display = "none";
             
         } else if (softErrors.length > 0) {
-            // Lỗi có điều kiện (Kim Lâu Thê/Tử)
             conclusionBox.className = "conclusion warning";
             
             let condText = "";
@@ -389,13 +444,11 @@
 
             conclusionBox.innerHTML = `<span style="font-size: 20px;">⚠️ NĂM NAY BẠN PHẠM KỴ CÓ ĐIỀU KIỆN!</span><br><div style="font-size:16px; font-weight:normal; margin-top:10px;">${condText}</div>`;
             
-            // Vì có trường hợp họ được phép cúng, nên vẫn hiển thị Tháng tốt và Sao chiếu mệnh
             extraInfo.innerHTML = getSaoChieuMenhHTML(tuoiMu, gioiTinh) + getThangTotVaKy(namSinh);
             extraInfo.style.display = "block";
-            borrowSection.style.display = "block"; // Vẫn hiện danh sách phòng khi họ cần mượn
+            borrowSection.style.display = "block";
 
         } else {
-            // Tuổi Đẹp
             conclusionBox.className = "conclusion good";
             conclusionBox.innerHTML = "🎉 CHÚC MỪNG! NĂM NAY TUỔI BẠN RẤT ĐẸP!<br>Không phạm Tam Tai, Hoang Ốc, Kim Lâu. Gia chủ hoàn toàn CÓ THỂ TỰ ĐỨNG RA CÚNG ĐỘNG THỔ xây nhà.";
             
@@ -404,7 +457,6 @@
             extraInfo.style.display = "block";
         }
 
-        // Khối tạo danh sách mượn tuổi chung
         if (borrowSection.style.display === "block") {
             let goodYearsContainer = document.getElementById("goodYears");
             goodYearsContainer.innerHTML = "";
@@ -415,7 +467,6 @@
                 let checkTT = checkTamTai(i, namXay);
                 let hoCheck = getHoangOcDetails(tMu);
 
-                // Người cho mượn tuổi phải cực kỳ sạch (Không KL, TT, HO)
                 if (!checkKL && !checkTT && !hoCheck.isBad) {
                     let extraLabel = (hoCheck.mod === 4) ? " - Tứ Tấn Tài" : "";
                     goodYearsContainer.innerHTML += `<span class="tuoi-badge">${i} (${tMu} tuổi${extraLabel})</span>`;
