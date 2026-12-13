@@ -423,7 +423,7 @@
         }
         details.innerHTML += `<li><strong>Kim Lâu:</strong> ${klText}</li>`;
 
-        // --- 4. KẾT LUẬN & GỢI Ý MƯỢN TUỔI ---
+        // --- 4. KẾT LUẬN, SAO CHIẾU MỆNH, THÁNG TỐT/XẤU & GỢI Ý MƯỢN TUỔI ---
         let conclusionBox = document.getElementById("conclusionBox");
         let borrowSection = document.getElementById("borrowSection");
         let extraInfo = document.getElementById("extraInfo");
@@ -433,8 +433,6 @@
             conclusionBox.innerHTML = `⚠️ NĂM NAY BẠN ĐANG PHẠM KỴ ĐẠI SỰ (${hardErrors.join(", ")})!<br>Bạn không nên tự đứng ra cúng. BẮT BUỘC PHẢI MƯỢN TUỔI người khác để đại diện làm lễ động thổ.`;
             
             borrowSection.style.display = "block"; 
-            extraInfo.style.display = "none";
-            
         } else if (softErrors.length > 0) {
             conclusionBox.className = "conclusion warning";
             
@@ -444,18 +442,17 @@
 
             conclusionBox.innerHTML = `<span style="font-size: 20px;">⚠️ NĂM NAY BẠN PHẠM KỴ CÓ ĐIỀU KIỆN!</span><br><div style="font-size:16px; font-weight:normal; margin-top:10px;">${condText}</div>`;
             
-            extraInfo.innerHTML = getSaoChieuMenhHTML(tuoiMu, gioiTinh) + getThangTotVaKy(namSinh);
-            extraInfo.style.display = "block";
             borrowSection.style.display = "block";
-
         } else {
             conclusionBox.className = "conclusion good";
             conclusionBox.innerHTML = "🎉 CHÚC MỪNG! NĂM NAY TUỔI BẠN RẤT ĐẸP!<br>Không phạm Tam Tai, Hoang Ốc, Kim Lâu. Gia chủ hoàn toàn CÓ THỂ TỰ ĐỨNG RA CÚNG ĐỘNG THỔ xây nhà.";
             
             borrowSection.style.display = "none";
-            extraInfo.innerHTML = getSaoChieuMenhHTML(tuoiMu, gioiTinh) + getThangTotVaKy(namSinh);
-            extraInfo.style.display = "block";
         }
+
+        // Luôn hiển thị đầy đủ Sao chiếu mệnh + Tháng khởi công tốt / tháng kỵ ở mọi trường hợp
+        extraInfo.innerHTML = getSaoChieuMenhHTML(tuoiMu, gioiTinh) + getThangTotVaKy(namSinh);
+        extraInfo.style.display = "block";
 
         if (borrowSection.style.display === "block") {
             let goodYearsContainer = document.getElementById("goodYears");
